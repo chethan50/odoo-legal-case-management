@@ -1,0 +1,6 @@
+version: "2"
+authtoken: ${NGROK_AUTHTOKEN}  # set in .env, never commit the real token
+tunnels:
+  odoo:
+    proto: http
+    addr: odoo:8069 # This points to the 'odoo' service in docker-compose on its port

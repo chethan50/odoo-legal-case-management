@@ -1,0 +1,46 @@
+# The "version" tag is no longer needed in modern Docker Compose
+services:
+  # PostgreSQL Database Service
+  db:
+    image: postgres:15
+    container_name: odoo_legal_db
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_PASSWORD=odoo
+      - POSTGRES_USER=odoo
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+    restart: always
+
+  # Odoo Application Service
+  odoo:
+    image: odoo:18.0
+    container_name: odoo_legal_web
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    volumes:
+      - ./addons:/mnt/extra-addons
+      - ./config:/etc/odoo
+      - odoo-web-data:/var/lib/odoo
+    restart: always
+
+  # Ngrok Tunnel Service
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: odoo_legal_ngrok
+    restart: always
+    depends_on:
+      - odoo
+    ports:
+      - "4040:4040"
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    volumes:
+      - ./ngrok.yml:/etc/ngrok.yml
+    command: start --all --config /etc/ngrok.yml
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:
